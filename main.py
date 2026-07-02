@@ -80,4 +80,11 @@ def get_cost(
             status_code=500,
             detail=str(e)
         )
-        
+
+
+@app.get("/")
+def home():
+    return {
+        "status": "success",
+        "message": "Affise → Singular Cost API is running"
+    }
