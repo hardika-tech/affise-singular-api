@@ -204,6 +204,7 @@ def get_cost(
         stats_response.raise_for_status()
 
         stats_json = stats_response.json()
+        
 
         if stats_json.get("status") != 1:
             raise Exception(f"Affise Stats Error: {stats_json}")
@@ -215,6 +216,8 @@ def get_cost(
             confirmed = row.get("actions", {}).get("confirmed", {})
             traffic = row.get("traffic", {})
 
+            
+
             result.append({
                 "date": f"{start_date[:7]}-{int(row['slice']['day']):02d}",
                 "campaign_id": offer_id,
@@ -224,7 +227,7 @@ def get_cost(
                 "os": os_name,
                 "clicks": int(traffic.get("raw", 0)),
                 "installs": int(confirmed.get("count", 0)),
-                "cost": float(confirmed.get("revenue", 0)),
+                "cost": round(float(confirmed.get("charge", 0)),4),
                 "currency": currency
             })
 
