@@ -176,16 +176,11 @@ def get_cost(
         if selected_offer.get("payments"):
             payment = selected_offer["payments"][0]
 
-        country = None
-        os_name = None
+        
+    
         currency = "USD"
 
-        if payment.get("countries"):
-            country = payment["countries"][0]
-
-        if payment.get("os"):
-            os_name = payment["os"][0]
-
+        
         if payment.get("currency"):
             currency = payment["currency"].upper()
 
@@ -196,7 +191,9 @@ def get_cost(
                 ("filter[date_from]", start_date),
                 ("filter[date_to]", end_date),
                 ("filter[offer]", offer_id),
-                ("slice[]", "day")
+                ("slice[]", "day"),
+                ("slice[]", "country"),
+                ("slice[]", "os")
             ],
             timeout=120
         )
@@ -215,6 +212,7 @@ def get_cost(
 
             confirmed = row.get("actions", {}).get("confirmed", {})
             traffic = row.get("traffic", {})
+            slice_data = row.get("slice",{})
 
             
 
@@ -223,8 +221,8 @@ def get_cost(
                 "campaign_id": offer_id,
                 "campaign_name": selected_offer.get("title"),
                 "site_public_id": selected_offer.get("bundle_id"),
-                "country": country,
-                "os": os_name,
+                "country": slice_data.get("country"),
+                "os": slice_data.get("os"),
                 "clicks": int(traffic.get("raw", 0)),
                 "installs": int(confirmed.get("count", 0)),
                 "cost": round(float(confirmed.get("charge", 0)),4),
